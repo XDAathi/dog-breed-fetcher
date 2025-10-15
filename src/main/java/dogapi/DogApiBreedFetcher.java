@@ -30,6 +30,29 @@ public class DogApiBreedFetcher implements BreedFetcher {
         //      to refer to the examples of using OkHttpClient from the last lab,
         //      as well as the code for parsing JSON responses.
         // return statement included so that the starter code can compile and run.
-        return new ArrayList<>();
+
+        String apiURL = "https://dog.ceo/api/breed/"+breed+ "/list";
+
+        try {
+            Request request = new Request.Builder().url(apiURL).build();
+            Response response = client.newCall(request).execute();
+
+            if(!response.isSuccessful()){
+                throw new BreedNotFoundException("Breed not found or API error");
+            }
+            String body = response.body().string();
+            JSONObject json = new JSONObject(body);
+            JSONArray breeds = json.getJSONArray("message");
+
+            List<String> subBreeds = new ArrayList<>();
+            for(int i = 0; i < breeds.length(); i++){
+                subBreeds.add(breeds.getString(i));
+            }
+            response.close();
+            return subBreeds;
+
+        }catch (IOException e){
+            throw new BreedNotFoundException("Error Fetching Breed List");
+        }
     }
 }
